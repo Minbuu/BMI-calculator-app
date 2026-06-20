@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Label
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -49,6 +51,9 @@ fun BMIScreen(modifier: Modifier = Modifier) {
     var weightText by remember { mutableStateOf("") }
     var heightText by remember { mutableStateOf("") }
     var bmi by remember { mutableStateOf(0.0) }
+    var weightError by remember { mutableStateOf(false) }
+    var heightError by remember { mutableStateOf(false) }
+
     val weightLabel = "น้ำหนัก (kg)"
     val heightLabel = "ส่วนสูง (cm)"
 
@@ -58,23 +63,41 @@ fun BMIScreen(modifier: Modifier = Modifier) {
         Text(text = weightLabel, fontSize = 20.sp, modifier = Modifier.fillMaxWidth().padding(start = 10.dp, top = 10.dp))
         OutlinedTextField(
             value = weightText,
-            onValueChange = { weightText = it },
+            onValueChange = { 
+                weightText = it
+                weightError = false 
+            },
             label = { Text("กรุณากรอกน้ำหนัก") },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            isError = weightError,
+            supportingText = { if (weightError) Text("กรุณากรอกตัวเลขที่ถูกต้อง") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
         Text(text = heightLabel, fontSize = 20.sp, modifier = Modifier.fillMaxWidth().padding(top = 10.dp, start = 10.dp))
         OutlinedTextField(
             value = heightText,
-            onValueChange = { heightText = it },
+            onValueChange = { 
+                heightText = it
+                heightError = false
+            },
             label = { Text("กรุณากรอกส่วนสูง") },
-            modifier = Modifier.fillMaxWidth().padding(bottom = 15.dp)
+            modifier = Modifier.fillMaxWidth().padding(bottom = 15.dp),
+            isError = heightError,
+            supportingText = { if (heightError) Text("กรุณากรอกตัวเลขที่ถูกต้อง") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
         Button(
             onClick = {
                 val weightDouble = weightText.toDoubleOrNull() ?: 0.0
                 val heightDouble = heightText.toDoubleOrNull() ?: 0.0
-                if (weightDouble > 0 && heightDouble > 0) {
+                
+                weightError = weightDouble <= 0
+                heightError = heightDouble <= 0
+
+                if (!weightError && !heightError) {
                     bmi = calculateBMI(weightDouble, heightDouble)
+                } else {
+                    bmi = 0.0
                 }
             },
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF673AB7)),
@@ -93,7 +116,7 @@ fun BMIScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
                 textAlign = TextAlign.Center
             )
-        } else {
+        } /*else {
             Text(
                 text = "รอผลลัพธ์",
                 fontSize = 32.sp,
@@ -103,7 +126,7 @@ fun BMIScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
                 textAlign = TextAlign.Center
             )
-        }
+        }*/
     }
 
 }
